@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Task Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .week-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .week-nav button {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .current-week {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .days-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .day-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .day-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .day-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .completion-badge {
+            background: #28a745;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .task-item.completed {
+            border-left-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .task-time {
+            font-weight: bold;
+            color: #007bff;
+            min-width: 80px;
+            font-size: 0.9em;
+        }
+
+        .task-description {
+            flex: 1;
+            color: #495057;
+        }
+
+        .task-item.completed .task-description {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .weekly-summary {
+            background: #343a40;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .edit-mode {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ffc107;
+            color: #212529;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .edit-mode:hover {
+            background: #ffca2c;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .days-container {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .week-nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Daily Task Tracker</h1>
+            <div class="week-nav">
+                <button onclick="changeWeek(-1)">← Previous Week</button>
+                <span class="current-week" id="currentWeek">Week of Dec 23, 2024</span>
+                <button onclick="changeWeek(1)">Next Week →</button>
+            </div>
+        </div>
+
+        <div class="days-container" id="daysContainer">
+            <!-- Days will be populated by JavaScript -->
+        </div>
+
+        <div class="weekly-summary">
+            <h2>Weekly Progress</h2>
+            <div class="summary-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="overallCompletion">0%</div>
+                    <div>Overall Completion</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="tasksCompleted">0</div>
+                    <div>Tasks Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="perfectDays">0</div>
+                    <div>Perfect Days</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="weekStreak">0</div>
+                    <div>Week Streak</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="edit-mode" onclick="toggleEditMode()">Customize Schedule</button>
+
+    <script>
+        // Default schedule template
+        const defaultSchedule = {
+            Monday: [
+                { time: "5:00 AM", task: "Wake up", completed: false },
+                { time: "5:30 AM", task: "Workout", completed: false },
+                { time: "6:30 AM", task: "Shower", completed: false },
+                { time: "7:00 AM", task: "Leave for work", completed: false },
+                { time: "4:00 PM", task: "Head home", completed: false },
+                { time: "5:00 PM", task: "Family time", completed: false },
+                { time: "6:30 PM", task: "Clean up kitchen", completed: false },
+                { time: "6:45 PM", task: "Clean up living room", completed: false },
+                { time: "7:00 PM", task: "Wind down with Mackenzie", completed: false },
+                { time: "8:00 PM", task: "Time with wife", completed: false },
+                { time: "9:30 PM", task: "Bed", completed: false }
+            ],
+            Tuesday: [
+                { time: "5:00 AM", task: "Wake up", completed: false },
+                { time: "5:30 AM", task: "Workout", completed: false },
+                { time: "6:30 AM", task: "Shower", completed: false },
+                { time: "7:00 AM", task: "Leave for work", completed: false },
+                { time: "4:00 PM", task: "Head home", completed: false },
+                { time: "5:00 PM", task: "Family time", completed: false },
+                { time: "6:30 PM", task: "Clean up kitchen", completed: false },
+                { time: "6:45 PM", task: "Clean up living room", completed: false },
+                { time: "7:00 PM", task: "Wind down with Mackenzie", completed: false },
+                { time: "8:00 PM", task: "Time with wife", completed: false },
+                { time: "9:30 PM", task: "Bed", completed: false }
+            ],
+            Wednesday: [
+                { time: "5:00 AM", task: "Wake up", completed: false },
+                { time: "5:30 AM", task: "Workout", completed: false },
+                { time: "6:30 AM", task: "Shower", completed: false },
+                { time: "7:00 AM", task: "Leave for work", completed: false },
+                { time: "4:00 PM", task: "Head home", completed: false },
+                { time: "5:00 PM", task: "Family time", completed: false },
+                { time: "6:30 PM", task: "Clean up kitchen", completed: false },
+                { time: "6:45 PM", task: "Clean up living room", completed: false },
+                { time: "7:00 PM", task: "Wind down with Mackenzie", completed: false },
+                { time: "8:00 PM", task: "Time with wife", completed: false },
+                { time: "9:30 PM", task: "Bed", completed: false }
+            ],
+            Thursday: [
+                { time: "5:00 AM", task: "Wake up", completed: false },
+                { time: "5:30 AM", task: "Workout", completed: false },
+                { time: "6:30 AM", task: "Shower", completed: false },
+                { time: "7:00 AM", task: "Leave for work", completed: false },
+                { time: "4:00 PM", task: "Head home", completed: false },
+                { time: "5:00 PM", task: "Family time", completed: false },
+                { time: "6:30 PM", task: "Clean up kitchen", completed: false },
+                { time: "6:45 PM", task: "Clean up living room", completed: false },
+                { time: "7:00 PM", task: "Wind down with Mackenzie", completed: false },
+                { time: "8:00 PM", task: "Time with wife", completed: false },
+                { time: "9:30 PM", task: "Bed", completed: false }
+            ],
+            Friday: [
+                { time: "5:00 AM", task: "Wake up", completed: false },
+                { time: "5:30 AM", task: "Workout", completed: false },
+                { time: "6:30 AM", task: "Shower", completed: false },
+                { time: "7:00 AM", task: "Leave for work", completed: false },
+                { time: "4:00 PM", task: "Head home", completed: false },
+                { time: "5:00 PM", task: "Family time", completed: false },
+                { time: "6:30 PM", task: "Clean up kitchen", completed: false },
+                { time: "6:45 PM", task: "Clean up living room", completed: false },
+                { time: "7:00 PM", task: "Wind down with Mackenzie", completed: false },
+                { time: "8:00 PM", task: "Time with wife", completed: false },
+                { time: "10:00 PM", task: "Bed (Friday night)", completed: false }
+            ],
+            Saturday: [
+                { time: "7:00 AM", task: "Wake up", completed: false },
+                { time: "8:00 AM", task: "Family breakfast", completed: false },
+                { time: "9:00 AM", task: "House projects", completed: false },
+                { time: "11:00 AM", task: "Yard work", completed: false },
+                { time: "1:00 PM", task: "Lunch with family", completed: false },
+                { time: "2:00 PM", task: "Family activity", completed: false },
+                { time: "4:00 PM", task: "Personal time", completed: false },
+                { time: "6:00 PM", task: "Dinner prep", completed: false },
+                { time: "7:00 PM", task: "Family dinner", completed: false },
+                { time: "8:00 PM", task: "Evening family time", completed: false },
+                { time: "10:00 PM", task: "Bed", completed: false }
+            ],
+            Sunday: [
+                { time: "7:00 AM", task: "Wake up", completed: false },
+                { time: "8:00 AM", task: "Family breakfast", completed: false },
+                { time: "9:00 AM", task: "Weekly planning", completed: false },
+                { time: "10:00 AM", task: "Meal prep", completed: false },
+                { time: "12:00 PM", task: "Family lunch", completed: false },
+                { time: "1:00 PM", task: "Laundry", completed: false },
+                { time: "3:00 PM", task: "Family activity", completed: false },
+                { time: "5:00 PM", task: "Week prep", completed: false },
+                { time: "6:00 PM", task: "Dinner", completed: false },
+                { time: "7:00 PM", task: "Relax with family", completed: false },
+                { time: "9:00 PM", task: "Bed (early for Monday)", completed: false }
+            ]
+        };
+
+        let currentWeekOffset = 0;
+        let schedule = JSON.parse(localStorage.getItem('taskSchedule')) || JSON.parse(JSON.stringify(defaultSchedule));
+
+        function getWeekDates(offset = 0) {
+            const today = new Date();
+            const currentDay = today.getDay();
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - currentDay + 1 + (offset * 7));
+            
+            const dates = [];
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(monday);
+                date.setDate(monday.getDate() + i);
+                dates.push(date);
+            }
+            return dates;
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric'
+            });
+        }
+
+        function getWeekKey(offset = 0) {
+            const dates = getWeekDates(offset);
+            return `week_${dates[0].getFullYear()}_${dates[0].getMonth()}_${dates[0].getDate()}`;
+        }
+
+        function saveProgress() {
+            const weekKey = getWeekKey(currentWeekOffset);
+            localStorage.setItem(weekKey, JSON.stringify(schedule));
+            localStorage.setItem('taskSchedule', JSON.stringify(defaultSchedule));
+        }
+
+        function loadProgress() {
+            const weekKey = getWeekKey(currentWeekOffset);
+            const weekData = localStorage.getItem(weekKey);
+            if (weekData) {
+                schedule = JSON.parse(weekData);
+            } else {
+                schedule = JSON.parse(JSON.stringify(defaultSchedule));
+            }
+        }
+
+        function renderDays() {
+            const container = document.getElementById('daysContainer');
+            const dates = getWeekDates(currentWeekOffset);
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            
+            container.innerHTML = '';
+            
+            days.forEach((day, index) => {
+                const dayTasks = schedule[day] || [];
+                const completed = dayTasks.filter(task => task.completed).length;
+                const total = dayTasks.length;
+                const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+                
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                dayCard.innerHTML = `
+                    <div class="day-header">
+                        <div class="day-name">${day}<br><small>${formatDate(dates[index])}</small></div>
+                        <div class="completion-badge">${percentage}%</div>
+                    </div>
+                    <div class="tasks">
+                        ${dayTasks.map((task, taskIndex) => `
+                            <div class="task-item ${task.completed ? 'completed' : ''}">
+                                <input type="checkbox" class="task-checkbox" 
+                                       ${task.completed ? 'checked' : ''} 
+                                       onchange="toggleTask('${day}', ${taskIndex})">
+                                <span class="task-time">${task.time}</span>
+                                <span class="task-description">${task.task}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(dayCard);
+            });
+            
+            updateWeeklyStats();
+        }
+
+        function toggleTask(day, taskIndex) {
+            schedule[day][taskIndex].completed = !schedule[day][taskIndex].completed;
+            saveProgress();
+            renderDays();
+        }
+
+        function updateWeeklyStats() {
+            const allTasks = Object.values(schedule).flat();
+            const completedTasks = allTasks.filter(task => task.completed);
+            const overallPercentage = allTasks.length > 0 ? Math.round((completedTasks.length / allTasks.length) * 100) : 0;
+            
+            const perfectDays = Object.keys(schedule).filter(day => {
+                const dayTasks = schedule[day];
+                return dayTasks.length > 0 && dayTasks.every(task => task.completed);
+            }).length;
+            
+            document.getElementById('overallCompletion').textContent = `${overallPercentage}%`;
+            document.getElementById('tasksCompleted').textContent = `${completedTasks.length}/${allTasks.length}`;
+            document.getElementById('perfectDays').textContent = perfectDays;
+            document.getElementById('weekStreak').textContent = getWeekStreak();
+        }
+
+        function getWeekStreak() {
+            // Simple streak calculation - could be enhanced
+            let streak = 0;
+            for (let i = 0; i >= -10; i--) {
+                const weekKey = getWeekKey(i);
+                const weekData = localStorage.getItem(weekKey);
+                if (weekData) {
+                    const weekSchedule = JSON.parse(weekData);
+                    const allTasks = Object.values(weekSchedule).flat();
+                    const completedTasks = allTasks.filter(task => task.completed);
+                    const percentage = allTasks.length > 0 ? (completedTasks.length / allTasks.length) * 100 : 0;
+                    
+                    if (percentage >= 80) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function changeWeek(direction) {
+            currentWeekOffset += direction;
+            loadProgress();
+            updateWeekDisplay();
+            renderDays();
+        }
+
+        function updateWeekDisplay() {
+            const dates = getWeekDates(currentWeekOffset);
+            const startDate = formatDate(dates[0]);
+            const endDate = formatDate(dates[6]);
+            document.getElementById('currentWeek').textContent = `Week of ${startDate} - ${endDate}`;
+        }
+
+        function toggleEditMode() {
+            alert('Edit mode coming soon! For now, you can modify the schedule by editing the JavaScript in the HTML file.');
+        }
+
+        // Initialize the app
+        loadProgress();
+        updateWeekDisplay();
+        renderDays();
+
+        // Auto-save every 30 seconds
+        setInterval(saveProgress, 30000);
+    </script>
+</body>
+</html>
